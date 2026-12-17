@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora Collective — Maroon Frosted Glass</title>
+  <style>
+    :root {
+      --bg-base: #13060a;
+      --maroon-1: #5e1128;
+      --maroon-2: #8c1e3b;
+      --wine-glow: #3b0a18;
+      --glass-bg: rgba(255, 255, 255, 0.055);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.38);
+      --text-main: #f8f2f4;
+      --text-muted: rgba(248, 242, 244, 0.68);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .preview-badge {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FEF7E0;
+      color: #7A5C00;
+      border: 1px solid #F5D67B;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    /* Shifting Ambient Lighting Layer */
+    .ambient-bg {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(140, 30, 59, 0.45), transparent 45%),
+        radial-gradient(circle at 82% 18%, rgba(110, 20, 42, 0.55), transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(75, 12, 30, 0.6), transparent 52%);
+      filter: blur(55px);
+      animation: ambientShift 12s ease-in-out infinite alternate;
+    }
+
+    .ambient-wave {
+      position: fixed;
+      inset: -15%;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 65% 45%, rgba(185, 55, 88, 0.2), transparent 50%);
+      filter: blur(70px);
+      animation: ambientDrift 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientShift {
+      0% { transform: translate(0%, 0%) scale(1); }
+      50% { transform: translate(4%, -3%) scale(1.06); }
+      100% { transform: translate(-3%, 4%) scale(1.03); }
+    }
+
+    @keyframes ambientDrift {
+      0% { transform: translate(-4%, 2%) scale(0.96); opacity: 0.7; }
+      100% { transform: translate(5%, -4%) scale(1.08); opacity: 1; }
+    }
+
+    /* Main Container */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Top Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0.08em;
+      line-height: 1;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 9px;
+      letter-spacing: 0.26em;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .search-pill {
+      flex: 1;
+      max-width: 380px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .search-pill input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-pill input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-pill svg { width: 16px; height: 16px; fill: var(--text-muted); flex-shrink: 0; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--text-main);
+    }
+
+    .header-actions svg { width: 19px; height: 19px; fill: var(--text-main); }
+
+    .icon-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-circle svg { width: 15px; height: 15px; }
+
+    /* Refractive Glass Shard Edge Mixin */
+    .glass-card {
+      position: relative;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.42) 0%, transparent 32%, transparent 68%, rgba(255,190,210,0.28) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--glass-highlight);
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    /* Hero Ad Carousel with Fisheye Zoom & Pan */
+    .carousel-shell {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .carousel-track {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+    }
+
+    .ad-banner {
+      position: relative;
+      height: 195px;
+      display: flex;
+      align-items: center;
+      padding: 28px 32px;
+      cursor: pointer;
+    }
+
+    .ad-media {
+      position: absolute;
+      inset: -12%;
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+      filter: brightness(0.68) contrast(1.06);
+      transform-origin: center;
+      animation: fisheyeBreath 4.6s ease-in-out infinite alternate;
+      will-change: transform, border-radius;
+    }
+
+    /* Continuous Zoom In/Out + Up/Down + Subtle Fisheye Curve */
+    @keyframes fisheyeBreath {
+      0% {
+        transform: scale(1.04) translateY(3%) perspective(700px) rotateX(0.6deg);
+      }
+      50% {
+        transform: scale(1.16) translateY(-2.5%) perspective(520px) rotateX(-0.6deg);
+      }
+      100% {
+        transform: scale(1.08) translateY(2%) perspective(640px) rotateX(0.4deg);
+      }
+    }
+
+    /* Subtle Fisheye Vignette Overlay */
+    .ad-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 45%, rgba(12, 3, 6, 0.55) 100%),
+        linear-gradient(90deg, rgba(22, 5, 10, 0.88) 0%, rgba(22, 5, 10, 0.45) 55%, rgba(22, 5, 10, 0.25) 100%);
+      pointer-events: none;
+    }
+
+    .ad-content {
+      position: relative;
+      z-index: 2;
+      max-width: 65%;
+    }
+
+    .ad-content h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 27px;
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .ad-content p {
+      font-size: 13px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .info-chip {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 3;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.4);
+      background: rgba(20, 6, 10, 0.55);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(18, 6, 10, 0.55);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    .carousel-btn.prev { left: 10px; }
+    .carousel-btn.next { right: 10px; }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin: 12px 0 22px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.28);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .dot.active {
+      width: 22px;
+      background: #fff;
+    }
+
+    /* Bento Grid Cards */
+    .bento {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.85fr;
+      grid-template-rows: auto auto;
+      gap: 16px;
+    }
+
+    .card-tall {
+      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      min-height: 380px;
+    }
+
+    .card-wide {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      min-height: 182px;
+    }
+
+    .card-row-right {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card-small {
+      position: relative;
+      padding: 18px;
+      min-height: 182px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card:hover .card-bg {
+      transform: scale(1.07) translateY(-2%);
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(16, 4, 8, 0.68) 0%, rgba(16, 4, 8, 0.35) 50%, rgba(16, 4, 8, 0.85) 100%);
+    }
+
+    .card-top, .card-bottom {
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.12;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.08);
+      white-space: nowrap;
+    }
+
+    .stars {
+      color: #e8be63;
+      font-size: 12px;
+      margin-top: 6px;
+      letter-spacing: 2px;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .card-name {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255,255,255,0.2);
+      transform: scale(1.03);
+    }
+
+    .wide-media {
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .wide-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .carousel-track { grid-template-columns: 1fr; }
+      .bento { grid-template-columns: 1fr 1fr; }
+      .card-wide { grid-column: span 2; }
+      .card-row-right { grid-column: span 2; }
+    }
+
+    @media (max-width: 600px) {
+      .bento { grid-template-columns: 1fr; }
+      .card-wide, .card-row-right { grid-column: span 1; grid-template-columns: 1fr; }
+      .card-tall { grid-row: span 1; min-height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-badge">PREVIEW — SAMPLE DATA</div>
+  <div class="ambient-bg"></div>
+  <div class="ambient-wave"></div>
+
+  <div class="page">
+    <header>
+      <div class="brand">
+        <strong>AURORA</strong>
+        <span>COLLECTIVE</span>
+      </div>
+
+      <div class="search-pill">
+        <input type="text" placeholder="Search" />
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      </div>
+
+      <div class="header-actions">
+        <span class="icon-circle"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.31 0-10 1.67-10 5v3h20v-3c0-3.33-6.69-5-10-5z"/></svg></span>
+        <span>MY ACCOUNT</span>
+        <svg viewBox="0 0 24 24"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2zm6 16H6V8h2v2a1 1 0 0 0 2 0V8h4v2a1 1 0 0 0 2 0V8h2z"/></svg>
+      </div>
+    </header>
+
+    <!-- 2-Second Fisheye Ad Carousel -->
+    <section class="carousel-shell">
+      <button class="carousel-btn prev" onclick="shiftAds(-1)">&#8249;</button>
+      <button class="carousel-btn next" onclick="shiftAds(1)">&#8250;</button>
+
+      <div class="carousel-track">
+        <div class="glass-card ad-banner">
+          <div class="ad-media" id="adMedia1"></div>
+          <div class="ad-content">
+            <h2 id="adTitle1">Curated Gourmet Discoveries</h2>
+            <p id="adSub1">— Shop Now</p>
+          </div>
+          <button class="info-chip" title="More details" onclick="alert('Opening details for: ' + document.getElementById('adTitle1').textContent)">i</button>
+        </div>
+
+        <div class="glass-card ad-banner">
+          <div class="ad-media" id="adMedia2" style="animation-delay: -1.8s;"></div>
+          <div class="ad-content">
+            <h2 id="adTitle2">Bespoke Luxury Events</h2>
+            <p id="adSub2">— Plan Yours</p>
+          </div>
+          <button class="info-chip" title="More details" onclick="alert('Opening details for: ' + document.getElementById('adTitle2').textContent)">i</button>
+        </div>
+      </div>
+
+      <div class="dots" id="dots">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </section>
+
+    <!-- Clean Bento Cards -->
+    <section class="bento">
+      <!-- Tall Card 1 -->
+      <article class="glass-card card-tall">
+        <div class="card-bg" style="background-image:url('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80');"></div>
+        <div class="card-overlay"></div>
+        <div class="card-top">
+          <div class="card-head">
+            <h3 class="card-title">Artisan<br>Bakeries</h3>
+            <span class="badge">Top Rated</span>
+          </div>
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+        <div class="card-bottom">
+          <div class="card-name">Sourdough Bread</div>
+          <div class="stars" style="margin-bottom: 12px;">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <button class="pill-btn" onclick="location.href='bakeries.html'">Shop Bakery</button>
+        </div>
+      </article>
+
+      <!-- Tall Card 2 -->
+      <article class="glass-card card-tall">
+        <div class="card-bg" style="background-image:url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80');"></div>
+        <div class="card-overlay"></div>
+        <div class="card-top">
+          <h3 class="card-title">Gourmet<br>Recipes</h3>
+        </div>
+        <div class="card-bottom">
+          <div class="card-name" style="font-size:20px;">Signature Roast</div>
+          <div class="card-sub">Recipe &rsaquo; Recipes</div>
+          <button class="pill-btn">View Recipes</button>
+        </div>
+      </article>
+
+      <!-- Wide Card -->
+      <article class="glass-card card-wide">
+        <div class="wide-media" style="background-image:url('https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=900&q=80');"></div>
+        <div class="wide-body">
+          <div style="align-self:flex-end;"><span class="badge">Featured Vendor</span></div>
+          <h3 class="card-title">Bespoke Catering</h3>
+          <p class="card-sub">Services offered, platters, boards &amp; full event service.</p>
+          <div><button class="pill-btn">Request Quote</button></div>
+        </div>
+      </article>
+
+      <!-- Two Bottom Right Cards -->
+      <div class="card-row-right">
+        <article class="glass-card card-small">
+          <div class="card-bg" style="background-image:url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80');"></div>
+          <div class="card-overlay"></div>
+          <div class="card-top">
+            <div class="card-head">
+              <h3 class="card-title" style="font-size:19px;">Organic<br>Salad Bars</h3>
+              <span class="badge">New Arrival</span>
+            </div>
+          </div>
+          <div class="card-bottom">
+            <div class="card-sub">Fresh daily bowls &amp; toppings</div>
+            <button class="pill-btn">Order Now</button>
+          </div>
+        </article>
+
+        <article class="glass-card card-small">
+          <div class="card-bg" style="background-image:url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=700&q=80');"></div>
+          <div class="card-overlay"></div>
+          <div class="card-top">
+            <div class="card-head">
+              <h3 class="card-title" style="font-size:19px;">Luxury<br>Events</h3>
+              <span class="badge">Featured</span>
+            </div>
+          </div>
+          <div class="card-bottom">
+            <div class="card-sub">Reception &amp; event packages</div>
+            <button class="pill-btn">Explore Events</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ads = [
+      {
+        title: "Curated Gourmet Discoveries",
+        sub: "— Shop Now",
+        img: "https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Bespoke Luxury Events",
+        sub: "— Plan Yours",
+        img: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Wholesale Bakery Supplies",
+        sub: "— Bulk Orders",
+        img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Chef-Crafted Catering",
+        sub: "— Request Quote",
+        img: "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=80"
+      }
+    ];
+
+    let idx = 0;
+
+    function renderAds() {
+      const a1 = ads[idx % ads.length];
+      const a2 = ads[(idx + 1) % ads.length];
+
+      document.getElementById("adTitle1").textContent = a1.title;
+      document.getElementById("adSub1").textContent = a1.sub;
+      document.getElementById("adMedia1").style.backgroundImage = `url('${a1.img}')`;
+
+      document.getElementById("adTitle2").textContent = a2.title;
+      document.getElementById("adSub2").textContent = a2.sub;
+      document.getElementById("adMedia2").style.backgroundImage = `url('${a2.img}')`;
+
+      document.querySelectorAll("#dots .dot").forEach((d, i) => {
+        d.classList.toggle("active", i === (idx % ads.length));
+      });
+    }
+
+    function shiftAds(dir) {
+      idx = (idx + dir + ads.length) % ads.length;
+      renderAds();
+    }
+
+    renderAds();
+    setInterval(() => shiftAds(1), 2000);
+  </script>
+</body>
+</html>
