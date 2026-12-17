@@ -122,6 +122,21 @@
       margin-top: 3px;
     }
 
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: block;
+      flex-shrink: 0;
+    }
+
     .search-pill {
       flex: 1;
       max-width: 380px;
@@ -511,9 +526,12 @@
 
   <div class="page">
     <header>
-      <div class="brand">
-        <strong>AURORA</strong>
-        <span>COLLECTIVE</span>
+      <div class="brand-wrap">
+        <img class="brand-logo" src="logo.jpg" alt="Aurora Collective logo">
+        <div class="brand">
+          <strong>AURORA</strong>
+          <span>COLLECTIVE</span>
+        </div>
       </div>
 
       <div class="search-pill">

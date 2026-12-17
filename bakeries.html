@@ -136,6 +136,8 @@
       cursor: pointer;
     }
 
+    .brand-wrap { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand-logo { width: 40px; height: 40px; border-radius: 12px; display: block; flex-shrink: 0; }
     .search-pill {
       flex: 1;
       max-width: 380px;
@@ -571,9 +573,12 @@
 
   <div class="page">
     <header>
-      <a class="brand" href="index.html">
-        <strong>AURORA</strong>
-        <span>COLLECTIVE</span>
+      <a class="brand-wrap" href="index.html">
+        <img class="brand-logo" src="logo.jpg" alt="Aurora Collective logo">
+        <span class="brand">
+          <strong>AURORA</strong>
+          <span>COLLECTIVE</span>
+        </span>
       </a>
       <button class="nav-pill">Bakeries</button>
       <div class="search-pill">
@@ -797,18 +802,16 @@
       btnSkel.classList.remove("active");
     }
 
-    // Category flow: skeleton for 0.5s -> our spinner for 1s -> the product appears
+    // Category flow: skeleton AND our spinner at the same time for 1s -> the product appears
     function selectCategory(el) {
       document.querySelectorAll(".menu-item").forEach(i => i.classList.remove("active"));
       el.classList.add("active");
       showSkeleton();
+      spinner.classList.remove("hidden");
       setTimeout(() => {
-        spinner.classList.remove("hidden");
-        setTimeout(() => {
-          spinner.classList.add("hidden");
-          showDetail();
-        }, 1000);
-      }, 500);
+        spinner.classList.add("hidden");
+        showDetail();
+      }, 1000);
     }
 
     function pickSupplier(row) {
